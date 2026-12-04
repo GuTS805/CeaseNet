@@ -29,8 +29,8 @@
     "@ceasenet/demo": "*",
     "@ceasenet/guard": "*",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^7.1.2",
     "esbuild": "^0.28.2",
-    "viem": "^2.38.2"
+    "viem": "^2.58.8"
   }
 }
