@@ -25,6 +25,7 @@ The "Check a tool" page downloads all recalls and matches in the browser, so nob
 |---|---|
 | Recalls, lifts, confirmations, receipts and trust lists are read-only | What a page shows is what was issued. A maker can't soften a STOP after the fact |
 | Anyone can extend a STOP (`permissionlessExtension`), and only the owner controls everything else | A STOP can't quietly lapse. `npm run smoke` confirms an outsider can extend a STOP but can't extend a confirmation or delete anything |
+| A STOP is handed to `0x…dEaD` in the transaction that creates it | Not even its issuer can delete it. `$creator`, which gates filter on, still names the issuer. `npm run smoke` confirms the issuer's delete is refused |
 | The heartbeat is the one editable record, updated in place | Each agent shows one live status, not a growing pile of records |
 | A trust-list change is a new record, not an edit | An owner's history of whom they followed stays public |
 | The agent's owner creates its passport, not the agent | The page can name who is responsible, and an agent can't claim another company's name |
@@ -36,16 +37,17 @@ The "Check a tool" page downloads all recalls and matches in the browser, so nob
 | Heartbeat | 30 s in the demo, 10 min in production | Expiry is the signal: an agent that stops reporting turns to "Unknown" with no timeout logic on the page, and drops off the network map, which leads with the agents running now. One checkbox shows everyone on record |
 | Warning and confirmations | 72 hours | A warning nobody confirms fades away and stops bothering anyone |
 | STOP | The maximum, about 182 days, and anyone can renew | A STOP stays in force until someone ends it |
-| Receipts | 180 days | They outlast the STOP they answer, which is what proves a deleted one existed |
+| Receipts | 180 days | They prove which agents obeyed, and that an old STOP existed if its issuer deleted it |
 
-## When a STOP gets deleted
+## When a maker tries to delete a STOP
 
-Arkiv lets the owner delete even a read-only record, so we designed for it. `npm run e2e` runs this on the live chain:
+Arkiv lets the owner delete even a read-only record. Arkiv's team told us the way to make one nobody can delete: create it and, in the same transaction, transfer it to an address nobody controls. Every STOP is now written that way: one `executeBatch` with the create and an ownership change to `0x…dEaD`. The key is worked out beforehand with `predictEntityKeys`, and if it is wrong the whole transaction fails, so a STOP is never left deletable. `npm run e2e` runs this on the live chain:
 
 1. The maker issues a STOP. Agents block the tool and post receipts holding the recall's key, content hash and issuer.
-2. The maker deletes the STOP. It's gone from Arkiv.
-3. Agents keep blocking, because the gate remembers what it saw, in a file that survives restarts. The agent's page says it obeyed a STOP that its issuer has since deleted.
-4. The recall page says: "This recall is no longer on Arkiv, but agents posted receipts for it, which proves it existed."
+2. The maker tries to delete the STOP. The chain refuses, because the STOP is owned by `0x…dEaD`.
+3. The STOP stays on Arkiv, and agents keep blocking.
+
+STOPs written before this change can still be deleted. For those the old safeguards still apply: the gate remembers what it saw, in a file that survives restarts, and the recall page says: "This recall is no longer on Arkiv, but agents posted receipts for it, which proves it existed."
 
 ## Other uses
 

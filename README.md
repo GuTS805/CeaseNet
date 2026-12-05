@@ -154,7 +154,7 @@ Arkiv also holds each agent's **fingerprint**: one value for its exact tools, mo
 - **The gate is in the code that runs the tools, not in the model.** A model can't talk its way past it.
 - **It knows what it is running.** An `npx` server is pinned to one exact version, installed with its install scripts turned off, and measured. If its code changes after that, it is blocked.
 - **It fails closed.** Without the list, an agent keeps working for 5 minutes, then asks a person for each call for 5 more, then refuses. A node more than 2 minutes behind the chain counts as out of reach.
-- **It remembers.** Arkiv lets an owner delete even a read-only record. A gate keeps obeying a STOP it has seen, and its public receipt proves the STOP existed.
+- **A STOP can't be erased.** In the same transaction that writes it, a STOP is handed to `0x…dEaD`, an address nobody holds a key for, so not even its issuer can delete it. This is Arkiv's own advice. The issuer can still withdraw it with a public record. A gate also keeps obeying a STOP it has seen, and its public receipt proves the STOP existed, which covers STOPs written before this change.
 - **It needs nothing else running.** Each gate decides alone. If the console stops, not one call gets through that otherwise wouldn't.
 
 ## What this does not do

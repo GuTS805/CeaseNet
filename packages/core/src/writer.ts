@@ -1,6 +1,6 @@
-import { ExpirationTime } from "@arkiv-network/sdk"
+import { createPublicClient, ExpirationTime } from "@arkiv-network/sdk"
 import { addr, key, u64 } from "@arkiv-network/sdk/schema"
-import { stringToBytes } from "viem"
+import { custom, stringToBytes } from "viem"
 import type { ArkivWallet } from "./arkiv"
 import { recallContentHash } from "./hash"
 import { agentFingerprint } from "./killSwitch"
@@ -11,6 +11,8 @@ import type { AckAction, AgentStatus, Hex, LiftKind, LoadedFile, Stance, TrustPo
 const READ_ONLY = { readonly: true } as const
 /** Nobody can edit a STOP, and anyone can keep it alive, so it cannot quietly lapse. */
 const STOP_FLAGS = { readonly: true, permissionlessExtension: true } as const
+/** A STOP's owner once written. No key is known for this address, so nobody can delete what it owns. */
+const NOBODY = "0x000000000000000000000000000000000000dEaD" as const
 const LONG = () => ExpirationTime.fromDays(180)
 
 /** Plenty for one patch and one extension. Only the gas actually used is charged. */
@@ -79,25 +81,44 @@ export class ArkivWriter {
   private writeRecall(level: "STOP" | "ADVISORY", input: RecallInput) {
     const artifact = input.artifact.toLowerCase()
     const contentHash = recallContentHash({ artifact, level, severity: input.severity, reason: input.reason })
-    return this.wallet.createEntity(
-      Recall,
-      clean({
-        artifact,
-        level,
-        severity: input.severity,
-        reason: text(input.reason),
-        contentHash,
-        sealedEvidence: text(input.sealedEvidence),
-        advice: text(input.advice),
-        pkg: input.pkg,
-        versions: input.versions,
-        opener: input.opener ? addr(input.opener) : undefined,
-        approves: input.approves ? key(input.approves) : undefined,
-      }) as any,
-      level === "STOP"
-        ? { expiration: ExpirationTime.max(), flags: STOP_FLAGS }
-        : { expiration: ExpirationTime.fromHours(72), flags: READ_ONLY },
-    )
+    const values = clean({
+      artifact,
+      level,
+      severity: input.severity,
+      reason: text(input.reason),
+      contentHash,
+      sealedEvidence: text(input.sealedEvidence),
+      advice: text(input.advice),
+      pkg: input.pkg,
+      versions: input.versions,
+      opener: input.opener ? addr(input.opener) : undefined,
+      approves: input.approves ? key(input.approves) : undefined,
+    }) as any
+    if (level === "STOP") return this.writeLockedStop(values)
+    return this.wallet.createEntity(Recall, values, { expiration: ExpirationTime.fromHours(72), flags: READ_ONLY })
+  }
+
+  /**
+   * Creates the STOP and, in the same transaction, hands it to an address nobody controls, so its issuer can no
+   * longer delete it. This is Arkiv's own advice for a record nobody can remove. `$creator` stays the issuer, which is
+   * what every gate filters on, and anyone can still extend it.
+   *
+   * The key is worked out before sending, from the issuer's next entity nonce. If another create from the same key
+   * lands first, the transfer names a key that does not exist and the whole transaction fails, so a STOP is never
+   * left deletable.
+   */
+  private async writeLockedStop(values: any): Promise<{ entityKey: Hex; txHash: Hex }> {
+    const reader = createPublicClient({ chain: this.wallet.chain, transport: custom({ request: this.wallet.request }) })
+    const [next] = await reader.predictEntityKeys({ owner: this.address, count: 1 })
+    const res = await this.wallet.executeBatch({
+      creates: [{ schema: Recall, values, expiration: ExpirationTime.max(), flags: STOP_FLAGS, salt: next.salt }],
+      ownershipChanges: [{ entityKey: next.key, newOwner: NOBODY }],
+    })
+    const entityKey = res.createdEntities[0]
+    if (entityKey !== next.key || res.ownershipChanges[0] !== next.key) {
+      throw new Error(`The STOP was written as ${entityKey}, but the hand-over was for ${next.key}. Transaction ${res.txHash}.`)
+    }
+    return { entityKey, txHash: res.txHash }
   }
 
   /** Keeps a STOP alive. Works from any key because STOPs allow anyone to extend them. */

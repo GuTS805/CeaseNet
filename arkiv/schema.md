@@ -28,7 +28,7 @@ Other fields are indexed so that anyone can search the public record without our
 
 ## Why each owner and lifetime
 
-- **STOP.** Nobody can change what it says, not even its issuer. Anyone can keep it alive, so it cannot quietly lapse. Its issuer can still delete it. See [friction.md](friction.md), item 1, and the section on deleted STOPs in [how-you-use-arkiv.md](how-you-use-arkiv.md).
+- **STOP.** Nobody can change what it says, not even its issuer. Anyone can keep it alive, so it cannot quietly lapse. It is handed to `0x…dEaD` in the transaction that creates it, so its issuer cannot delete it either; `$creator` still names the issuer. See [friction.md](friction.md), item 1, and the section on deleting a STOP in [how-you-use-arkiv.md](how-you-use-arkiv.md).
 - **Warning, 72 hours.** A warning that real people do not confirm should fade. The gate also enforces the 72-hour window itself, whatever the expiry says.
 - **Heartbeat, seconds.** Expiry is the signal. An agent that stops refreshing disappears, which the board shows as unknown.
 - **Receipts, 180 days.** They need to outlast the STOP they answer, because they are what proves a deleted STOP existed.

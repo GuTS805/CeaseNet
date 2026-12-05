@@ -251,12 +251,12 @@ await untilChain(
 )
 
 section("the maker tries to erase its own STOP")
-await post("/api/maker/delete", { recall: stop })
-await until("C keeps obeying, and notices the STOP has gone", (s) => mailVerdict(s, "c") === "BLOCK" && agent(s, "c").vanished.includes(stop), 15_000)
-const vGone = await readPublicView(client)
-check("the STOP is no longer on Arkiv", !vGone.recalls.some((r) => r.key === stop))
-const proof = deletedStops(vGone.acks, vGone.recalls).find((d) => d.recall === stop)
-check("the agents' receipts still prove it existed", proof?.issuer.toLowerCase() === ADDRESSES.maker.toLowerCase() && (proof?.receipts.length ?? 0) >= 3, `${proof?.receipts.length} receipts`)
+const erase = (await post("/api/maker/delete", { recall: stop })) as { deleted: boolean; reason?: string }
+check("the chain refuses to delete it", erase.deleted === false, erase.reason?.slice(0, 90))
+const vKept = await readPublicView(client)
+check("the STOP is still on Arkiv", vKept.recalls.some((r) => r.key === stop))
+check("so no receipt has to stand in for a deleted STOP", !deletedStops(vKept.acks, vKept.recalls).some((d) => d.recall === stop))
+await until("C keeps obeying", (s) => mailVerdict(s, "c") === "BLOCK", 15_000)
 
 await post("/api/agents/c/update")
 await until("C moves to the published fix by hand", (s) => mailVersion(s, "c") === "1.0.17" && mailVerdict(s, "c") === "ALLOW", 20_000)

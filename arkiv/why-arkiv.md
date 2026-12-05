@@ -13,11 +13,11 @@ Suppose CeaseNet ran on Postgres, with the same code on top. Here is what each u
 | A tool maker | A STOP takes effect with no approval from us. If we disappear or refuse, it still works | We can block or delay it, and a government or large customer can make us |
 | The public | Anyone can read every recall and receipt with no account, including what they obeyed and when | They read what we choose to publish, and an `UPDATE` leaves no trace |
 | A security researcher | A STOP can't be edited after the fact, and anyone can keep it from lapsing | A row can be rewritten, or left to expire, without anyone knowing |
-| Anyone checking a maker's honesty | If a maker deletes its STOP, receipts from other companies' agents still prove it existed. Nobody can remove them | The operator can delete the STOP and the receipts together |
+| Anyone checking a maker's honesty | A STOP is handed to an address nobody controls as it is written, so not even the maker can delete it. Receipts from other companies' agents record who obeyed it. Nobody can remove them | The operator can delete the STOP and the receipts together |
 
 ## What this looks like in the demo
 
-The website can go down and agents keep obeying, because no server of ours sits between Arkiv and the gate. A fake STOP from an outsider changes nothing, because its `$creator` is wrong. When the maker deletes its own STOP, agents keep refusing the tool, and the page shows the proof.
+The website can go down and agents keep obeying, because no server of ours sits between Arkiv and the gate. A fake STOP from an outsider changes nothing, because its `$creator` is wrong. When the maker tries to delete its own STOP, the chain refuses, and agents keep refusing the tool.
 
 ## What we kept off Arkiv, and why
 

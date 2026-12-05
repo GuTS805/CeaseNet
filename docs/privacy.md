@@ -43,7 +43,7 @@ We left Open as the default because a recall's reach can then be counted by anyo
 
 - your own machine is not already compromised, as [above](../README.md#what-this-does-not-do)
 - the Arkiv node a gate reads serves correct data. A node that hides records can delay a recall, which is why an unreachable list fails closed. One that falls behind or stops is caught, because a gate refuses a list more than 2 minutes old by this machine's clock, but one that hides records while keeping up with the chain is not. The remedy is a node you run, through `ceasenet rpc`
-- someone saw a record before it was deleted. Arkiv has no historical reads, so a deleted STOP stays provable only through receipts, gate memory and independent watchers
+- for a STOP written before STOPs were handed to `0x…dEaD`, someone saw it before it was deleted. Arkiv has no historical reads, so such a STOP, once deleted, stays provable only through receipts, gate memory and independent watchers. STOPs written since cannot be deleted
 
 ## Who can read a diary
 

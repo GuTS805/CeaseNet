@@ -352,11 +352,17 @@ const routes: Record<string, (body: any, match: RegExpMatchArray) => Promise<unk
     return { key: res.entityKey, txHash: res.txHash }
   },
 
-  /** A maker tries to erase its own recall. Agents keep obeying, and their receipts keep the proof. */
+  /** A maker tries to erase its own recall. The STOP was handed to an address nobody controls, so the chain refuses. */
   "POST /api/maker/delete": async (b) => {
-    const res = await maker.deleteRecord(b.recall as Hex)
-    log(`maker deleted its own STOP: ${b.recall}`)
-    return { txHash: res.txHash }
+    try {
+      const res = await maker.deleteRecord(b.recall as Hex)
+      log(`maker deleted its own STOP: ${b.recall}`)
+      return { deleted: true, txHash: res.txHash }
+    } catch (e) {
+      const reason = (e as Error).message.split("\n")[0]
+      log(`the chain refused to let the maker delete its STOP: ${reason}`)
+      return { deleted: false, reason }
+    }
   },
 
   /** Only the key the evidence was sealed to can do this, and only here: the server holds that key for the demo. */

@@ -29,7 +29,7 @@ export interface RecallContent {
   reason: string
 }
 
-/** Receipts carry this, so a STOP stays provable after its issuer deletes it. */
+/** Receipts carry this, so a STOP written before STOPs were handed to `0x…dEaD` stays provable after its issuer deletes it. */
 export function recallContentHash(c: RecallContent): Hex {
   return hashBytes(
     canonicalJson({ artifact: c.artifact.toLowerCase(), level: c.level, severity: c.severity, reason: c.reason }),

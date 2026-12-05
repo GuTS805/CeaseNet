@@ -38,9 +38,11 @@ An unreachable list fails closed: 5 minutes of work, 5 more asking a person for 
 
 ### An issuer deletes a STOP to deny it
 
-Arkiv lets an owner delete even a read-only record. A gate keeps obeying a STOP it has seen ([`runner.ts`](../packages/core/src/runner.ts)), and the receipts of agents that obeyed it stay on the list.
+Arkiv lets an owner delete even a read-only record. So in the same transaction that creates a STOP, the issuer hands it to `0x…dEaD`, an address nobody holds a key for ([`writer.ts`](../packages/core/src/writer.ts)). After that the chain refuses the issuer's delete. `$creator` still names the issuer, which is what gates read, and anyone can still extend the STOP. The issuer can only end it with a public withdrawal.
 
-**Not covered:** a STOP deleted before any gate or watcher saw it leaves nothing. Arkiv has no historical reads.
+STOPs written before this change can still be deleted by their issuer. For those, a gate keeps obeying a STOP it has seen ([`runner.ts`](../packages/core/src/runner.ts)), and the receipts of agents that obeyed it stay on the list.
+
+**Not covered:** an old STOP deleted before any gate or watcher saw it leaves nothing. Arkiv has no historical reads.
 
 ### A tool turns malicious after you installed it
 

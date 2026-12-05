@@ -24,6 +24,8 @@ The error message states this clearly, so it is not a bug. But "read-only" reads
 
 **What we did instead:** gates remember every STOP they have seen and keep obeying after it vanishes. Agents' receipts carry the recall's content hash and issuer, so a deleted STOP stays provable.
 
+**Update, December 2026:** Arkiv's team replied that the recommended way is to create the entity and, in the same batch, transfer it to a wallet nobody controls. STOPs are now written that way, and a run on Rabdi confirmed it: the predicted key matched the minted one, the issuer's delete was refused with `entity … is owned by 0x000000000000000000000000000000000000dEaD`, an outsider could still extend it, and a batch whose transfer named the wrong key reverted with nothing created. The ask stands as a convenience: a flag would say what is meant without the extra step.
+
 ### 2. No reads at a past block
 
 The query builder has no way to ask "what did this look like at block N?". Combined with item 1, once a record is deleted, nobody who did not already read it can prove it existed. Our proof depends entirely on someone having written a receipt while it was alive.

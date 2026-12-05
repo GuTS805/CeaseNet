@@ -84,7 +84,8 @@ await send()
 check("nothing more leaks", leaked() === leakedAtBlock, `${leakedAtBlock} then ${leaked()}`)
 
 await client.close()
-await maker.deleteRecord(stop.entityKey)
+// A STOP cannot be deleted, so withdraw it, or the demo tool would stay stopped for everyone who follows the maker.
+await maker.lift({ recall: stop.entityKey, artifact: file.hash, kind: "WITHDRAWN", note: "proxy check finished" })
 rmSync(sandbox, { recursive: true, force: true })
 
 console.log(failures === 0 ? "\nall good" : `\n${failures} failed`)

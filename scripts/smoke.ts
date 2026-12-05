@@ -128,14 +128,10 @@ await agent.diary({ root: "0x01", head: "0x02", entries: 3n, firstSeq: 0n, lastS
 const diaries = await readDiaries(client, agent.address)
 check("a diary part is found by its agent", diaries.some((d) => d.root === "0x01" && d.entries === 3n))
 
-const beforeDelete = await readRecallsBy(client, [maker.address])
-await maker.deleteRecord(stop.entityKey)
+await refuses("not even its issuer can delete a STOP, because it was handed to an address nobody controls", () => maker.deleteRecord(stop.entityKey))
 const afterDelete = await readRecallsBy(client, [maker.address])
-check(
-  "the owner can delete its own STOP, which is why gates must remember what they saw",
-  beforeDelete.rows.some((r) => r.key === stop.entityKey) && !afterDelete.rows.some((r) => r.key === stop.entityKey),
-)
-check("receipts outlive the STOP they answer", (await readAcks(client, [stop.entityKey])).some((a) => a.key === ack.entityKey))
+check("the STOP is still on the list, under its issuer", afterDelete.rows.some((r) => r.key === stop.entityKey))
+check("receipts are still there", (await readAcks(client, [stop.entityKey])).some((a) => a.key === ack.entityKey))
 
 console.log(failures === 0 ? "\nAll checks passed." : `\n${failures} checks FAILED.`)
 process.exit(failures === 0 ? 0 : 1)
