@@ -2,11 +2,18 @@
 
 Changes to the `ceasenet` program and to the public contract in [arkiv/schema.md](arkiv/schema.md). Records on Arkiv can't be changed, so anything that affects readers of old records is called out.
 
-## Unreleased
+## 0.2.0 (5 December 2026)
 
+- **A STOP can't be deleted, not even by its issuer.** In the transaction that writes it, a STOP is handed to `0x000000000000000000000000000000000000dEaD`, an address nobody holds a key for. This is Arkiv's advice for a record nobody can remove. The issuer still ends a STOP with a public withdrawal.
+- `cross-spawn`, which the gate uses to start MCP servers, is now 7.1.2. Versions before 7.1.1 allow command injection on Windows ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)) and argument injection ([GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh)).
+- `npm run typecheck` now checks every file in a folder synced by OneDrive. Before, it checked only the files it reached through imports there.
 - The site has a **Log out** button. It disconnects the site from your wallet, and the login record on Arkiv stays.
 - A verifier with "Skip World ID" turned off no longer accepts an earlier `unverified-` login for a vote or a recall. The hosted verifier has it off.
 - On Windows, `AGENT_TERMINALS="compact"` opens the three trading agents' windows small, in a column on the right of the screen.
+
+**The contract**
+
+- A STOP's `$owner` is now `0x…dEaD`. Its `$creator` is still the issuer, and readers must keep filtering on `$creator`, as before. STOPs written earlier are unchanged and can still be deleted by their issuer.
 
 ## 0.1.0 (7 November 2026)
 

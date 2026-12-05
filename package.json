@@ -36,7 +36,7 @@
     "reset": "tsx --env-file=.env scripts/reset.ts",
     "web": "npm run dev -w @ceasenet/web",
     "web:demo": "npm run dev -w @ceasenet/web -- --mode demo",
-    "install-cli": "npm pack -w ceasenet && npm install -g ceasenet-0.1.0.tgz",
+    "install-cli": "npm pack -w ceasenet && npm install -g ceasenet-0.2.0.tgz",
     "demo": "tsx --env-file=.env apps/demo/src/server.ts",
     "demo:dev": "tsx --env-file=.env scripts/demo-dev.ts",
     "fresh": "tsx --env-file=.env scripts/fresh.ts",

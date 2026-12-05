@@ -59,7 +59,7 @@ Licences: MIT (164), ISC (25), OFL-1.1 (4), BSD-2-Clause (2), BSD-3-Clause (2), 
 | cookie | 0.7.2 | MIT | jshttp/cookie |
 | cookie-signature | 1.2.2 | MIT | https://github.com/visionmedia/node-cookie-signature |
 | cors | 2.8.6 | MIT | expressjs/cors |
-| cross-spawn | 7.0.6 | MIT | git@github.com:moxystudio/node-cross-spawn |
+| cross-spawn | 7.1.2 | MIT | git@github.com:moxystudio/node-cross-spawn |
 | d | 1.0.2 | ISC | medikoo/d |
 | debug | 2.6.9 | MIT | https://github.com/visionmedia/debug |
 | debug | 4.4.3 | MIT | https://github.com/debug-js/debug |

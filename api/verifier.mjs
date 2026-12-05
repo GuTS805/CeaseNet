@@ -22715,6 +22715,20 @@ function createTransport({ key: key2, methods, name, request, retryCount = 3, re
   };
 }
 
+// node_modules/viem/_esm/clients/transports/custom.js
+function custom(provider, config = {}) {
+  const { key: key2 = "custom", methods, name = "Custom Provider", retryDelay } = config;
+  return ({ retryCount: defaultRetryCount }) => createTransport({
+    key: key2,
+    methods,
+    name,
+    request: provider.request.bind(provider),
+    retryCount: config.retryCount ?? defaultRetryCount,
+    retryDelay,
+    type: "custom"
+  });
+}
+
 // node_modules/viem/_esm/clients/transports/http.js
 init_request();
 
@@ -25590,6 +25604,7 @@ function assertPublicRef(ref) {
 // packages/core/src/writer.ts
 var READ_ONLY = { readonly: true };
 var STOP_FLAGS = { readonly: true, permissionlessExtension: true };
+var NOBODY = "0x000000000000000000000000000000000000dEaD";
 var LONG = () => ExpirationTime.fromDays(180);
 var HEARTBEAT_PATCH_GAS = 500000n;
 var isOutOfGas = (e) => e instanceof Error && e.message.includes("ran out of gas");
@@ -25628,23 +25643,43 @@ var ArkivWriter = class {
   writeRecall(level, input) {
     const artifact = input.artifact.toLowerCase();
     const contentHash = recallContentHash({ artifact, level, severity: input.severity, reason: input.reason });
-    return this.wallet.createEntity(
-      Recall,
-      clean2({
-        artifact,
-        level,
-        severity: input.severity,
-        reason: text(input.reason),
-        contentHash,
-        sealedEvidence: text(input.sealedEvidence),
-        advice: text(input.advice),
-        pkg: input.pkg,
-        versions: input.versions,
-        opener: input.opener ? addr(input.opener) : void 0,
-        approves: input.approves ? key(input.approves) : void 0
-      }),
-      level === "STOP" ? { expiration: ExpirationTime.max(), flags: STOP_FLAGS } : { expiration: ExpirationTime.fromHours(72), flags: READ_ONLY }
-    );
+    const values = clean2({
+      artifact,
+      level,
+      severity: input.severity,
+      reason: text(input.reason),
+      contentHash,
+      sealedEvidence: text(input.sealedEvidence),
+      advice: text(input.advice),
+      pkg: input.pkg,
+      versions: input.versions,
+      opener: input.opener ? addr(input.opener) : void 0,
+      approves: input.approves ? key(input.approves) : void 0
+    });
+    if (level === "STOP") return this.writeLockedStop(values);
+    return this.wallet.createEntity(Recall, values, { expiration: ExpirationTime.fromHours(72), flags: READ_ONLY });
+  }
+  /**
+   * Creates the STOP and, in the same transaction, hands it to an address nobody controls, so its issuer can no
+   * longer delete it. This is Arkiv's own advice for a record nobody can remove. `$creator` stays the issuer, which is
+   * what every gate filters on, and anyone can still extend it.
+   *
+   * The key is worked out before sending, from the issuer's next entity nonce. If another create from the same key
+   * lands first, the transfer names a key that does not exist and the whole transaction fails, so a STOP is never
+   * left deletable.
+   */
+  async writeLockedStop(values) {
+    const reader = createPublicClient({ chain: this.wallet.chain, transport: custom({ request: this.wallet.request }) });
+    const [next] = await reader.predictEntityKeys({ owner: this.address, count: 1 });
+    const res = await this.wallet.executeBatch({
+      creates: [{ schema: Recall, values, expiration: ExpirationTime.max(), flags: STOP_FLAGS, salt: next.salt }],
+      ownershipChanges: [{ entityKey: next.key, newOwner: NOBODY }]
+    });
+    const entityKey = res.createdEntities[0];
+    if (entityKey !== next.key || res.ownershipChanges[0] !== next.key) {
+      throw new Error(`The STOP was written as ${entityKey}, but the hand-over was for ${next.key}. Transaction ${res.txHash}.`);
+    }
+    return { entityKey, txHash: res.txHash };
   }
   /** Keeps a STOP alive. Works from any key because STOPs allow anyone to extend them. */
   extendRecall(entityKey) {
