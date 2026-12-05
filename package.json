@@ -15,7 +15,7 @@
     "apps/*"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "node scripts/typecheck.mjs",
     "build": "npm run build -w ceasenet",
     "product-check": "tsx scripts/product-check.ts",
     "agents-check": "tsx scripts/agents-check.ts",
