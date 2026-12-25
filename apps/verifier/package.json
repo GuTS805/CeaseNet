@@ -6,6 +6,6 @@
   "type": "module",
   "dependencies": {
     "@ceasenet/core": "*",
-    "@worldcoin/idkit-core": "^4.6.0"
+    "@worldcoin/idkit-core": "^4.8.0"
   }
 }

@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@ceasenet/core": "*",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "cross-spawn": "^7.1.2",
-    "jose": "^6.2.15"
+    "jose": "^6.3.1"
   }
 }
